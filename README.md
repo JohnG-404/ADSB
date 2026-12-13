@@ -33,6 +33,34 @@ Nenhum dado sai do navegador. A extensão só fala com servidores da própria Tw
 - **Sites permitidos:** no popup, desmarque "Bloquear neste site" para
   desligar tudo naquele site (inclusive a Twitch).
 
+## Streamings (Netflix, Prime Video, HBO Max...)
+
+Nos planos com anúncios, os streamings mandam os intervalos junto com o vídeo.
+A extensão filtra as respostas do player antes do site usá-las (`src/streaming/`),
+com as mesmas técnicas mantidas pelo [uBlock Origin](https://github.com/uBlockOrigin/uAssets)
+e pelo [AdGuard](https://github.com/AdguardTeam/AdguardFilters):
+
+| Serviço | O que fazemos |
+|---|---|
+| Netflix | tira `adverts` da resposta do player e esconde o anúncio da pausa |
+| Prime Video | pede o vídeo sem anúncios embutidos, tira as marcações dos intervalos e corta os períodos de anúncio do manifesto DASH |
+| Mercado Play | zera a duração dos anúncios e corta os períodos de anúncio do manifesto |
+| Pluto TV, Crunchyroll | tira os intervalos (`adBreaks`, `ad_breaks`) da resposta |
+| HBO Max (experimental) | tira as informações de inserção de anúncios e corta os períodos sem DRM |
+| Disney+ (experimental) | tira os blocos `ads` da resposta |
+
+Globoplay e YouTube não estão na lista: no Globoplay os anúncios vêm do Google
+já dentro do vídeo, sem marcação para cortar; no YouTube a detecção muda toda
+semana e fica para uma fase própria.
+
+Compatibilidade: a EasyList bloqueia o SDK de vídeo do Google em todos os sites,
+mas o Globoplay e o Pluto TV precisam dele para tocar. Por isso a extensão libera
+esse SDK só nesses dois sites (`src/streaming/rules.ts`).
+
+Em cada streaming, o popup mostra "Tirar anúncios dos vídeos" para desligar só
+essa parte. Só vale no site pelo navegador; os apps de TV e celular não passam
+pela extensão.
+
 As listas ficam em `filters/`. Para atualizar:
 
 ```bash
@@ -63,7 +91,7 @@ Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`
 
 ```bash
 npm test          # testes de unidade (Vitest)
-npm run test:e2e  # Chromium de verdade: hook do worker da Twitch (simulada) e bloqueio genérico
+npm run test:e2e  # Chromium de verdade: hook do worker da Twitch (simulada), bloqueio genérico e streamings (simulados)
 ```
 
 As playlists de teste ficam em `tests/fixtures/playlists`. Quando a Twitch mudar
@@ -79,6 +107,8 @@ src/
     cosmetic.content.ts        filtros cosméticos em todos os sites
     twitch-page.content.ts     roda na página (mundo MAIN): hook do Worker e do fetch
     twitch-bridge.content.ts   ponte entre a página e a extensão
+    streaming-page.content.ts  streamings: filtra as respostas do player (mundo MAIN)
+    streaming-bridge.content.ts ponte dos streamings
     popup/                     liga e desliga, contador
   twitch/
     playlist.ts                leitura de playlists HLS
@@ -86,6 +116,11 @@ src/
     messages.ts                mensagens entre worker, página e extensão
     worker/                    código que roda dentro do worker do player
     page/                      hook do Worker, captura de cabeçalhos, plano B
+  streaming/
+    services.ts                regras de cada streaming
+    json.ts, mpd.ts            remoção em respostas JSON e manifestos DASH
+    rules.ts                   regras de rede (Prime Video e exceções de compatibilidade)
+    page/hooks.ts              ganchos de JSON.parse, fetch e XMLHttpRequest na página
   shared/                      configurações, filtros cosméticos, mensagens
 filters/                       listas EasyList e EasyPrivacy (texto)
 scripts/
@@ -97,7 +132,7 @@ tests/
 
 ## Aviso
 
-Os termos de uso da Twitch não permitem contornar anúncios. Projeto para uso pessoal.
+Os termos de uso da Twitch e dos streamings não permitem contornar anúncios. Projeto para uso pessoal.
 
 ## Licença
 

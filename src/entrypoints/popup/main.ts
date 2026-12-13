@@ -1,5 +1,6 @@
 import { isAllowlisted, normalizeHost } from '../../shared/cosmetic';
 import { settings } from '../../shared/storage';
+import { serviceForHost } from '../../streaming/services';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const enabled = $<HTMLInputElement>('enabled');
@@ -10,6 +11,10 @@ const reload = $<HTMLElement>('reload');
 const count = $<HTMLElement>('count');
 const allowCount = $<HTMLElement>('allow-count');
 const list = $<HTMLUListElement>('allowlist');
+const streaming = $<HTMLElement>('streaming');
+const streamingEnabled = $<HTMLInputElement>('streaming-enabled');
+const streamingName = $<HTMLElement>('streaming-name');
+const streamingNote = $<HTMLElement>('streaming-note');
 
 let host = '';
 
@@ -48,6 +53,14 @@ async function render() {
     hostEl.textContent = host;
     siteEnabled.checked = !isAllowlisted(allow, host);
     siteEnabled.disabled = !enabled.checked;
+    const service = serviceForHost(host);
+    if (service) {
+      streaming.hidden = false;
+      streamingName.textContent = service.name;
+      streamingNote.hidden = !service.experimental;
+      streamingEnabled.checked = !(await settings.streamingOff.getValue()).includes(service.id);
+      streamingEnabled.disabled = !enabled.checked || !siteEnabled.checked;
+    }
   }
 }
 
@@ -58,6 +71,14 @@ siteEnabled.addEventListener('change', async () => {
   await settings.allowlist.setValue(next);
   reload.hidden = false;
 });
+streamingEnabled.addEventListener('change', async () => {
+  const service = serviceForHost(host);
+  if (!service) return;
+  const off = (await settings.streamingOff.getValue()).filter((id) => id !== service.id);
+  await settings.streamingOff.setValue(streamingEnabled.checked ? off : [...off, service.id]);
+  reload.hidden = false;
+});
+settings.streamingOff.watch(() => void render());
 settings.blockedCount.watch((n) => (count.textContent = String(n)));
 settings.allowlist.watch(() => void render());
 settings.enabled.watch(() => void render());

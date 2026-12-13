@@ -1,6 +1,7 @@
 import { cosmeticsForHost, isAllowlisted, type CosmeticData } from '../shared/cosmetic';
 import type { CosmeticReply, ToBackground } from '../shared/messages';
 import { settings } from '../shared/storage';
+import { STREAMING_RULE_IDS, streamingRules } from '../streaming/rules';
 
 /** Conjuntos de regras declarados no manifesto (wxt.config.ts). */
 const RULESETS = ['easylist', 'easyprivacy'];
@@ -44,10 +45,22 @@ export default defineBackground(() => {
     });
   }
 
+  async function applyStreaming() {
+    await browser.declarativeNetRequest.updateDynamicRules({
+      removeRuleIds: STREAMING_RULE_IDS,
+      addRules: streamingRules(await settings.enabled.getValue(), await settings.streamingOff.getValue()),
+    });
+  }
+
   void applyEnabled();
   void applyAllowlist();
-  settings.enabled.watch(() => void applyEnabled());
+  void applyStreaming();
+  settings.enabled.watch(() => {
+    void applyEnabled();
+    void applyStreaming();
+  });
   settings.allowlist.watch(() => void applyAllowlist());
+  settings.streamingOff.watch(() => void applyStreaming());
 
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     // Só aceita mensagens dos nossos próprios scripts.
