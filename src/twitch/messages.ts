@@ -36,9 +36,6 @@ export const BRIDGE_SOURCE = 'adsb-bridge';
 export type PageToBridge = { source: typeof PAGE_SOURCE; type: 'ad-blocked'; channel: string };
 export type BridgeToPage = { source: typeof BRIDGE_SOURCE; type: 'config'; enabled: boolean };
 
-/** Ponte -> service worker, via runtime.sendMessage. */
-export type ToBackground = { type: 'ad-blocked'; channel: string };
-
 export function isAdsbMessage(data: unknown): data is { [ADSB_KEY]: true; type: string } {
   return typeof data === 'object' && data !== null && (data as Record<string, unknown>)[ADSB_KEY] === true;
 }

@@ -6,3 +6,5 @@ src/twitch/generated/
 *.log
 .env
 web-ext.config.ts
+public/rules/
+public/cosmetic.json

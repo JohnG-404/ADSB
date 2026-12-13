@@ -1,7 +1,7 @@
 # ADSB
 
-Bloqueador de anúncios para a Twitch e, nas próximas fases, para outros sites.
-É uma extensão Manifest V3 para Chrome (e navegadores baseados nele) e Firefox.
+Bloqueador de anúncios para a Twitch e para outros sites.
+É uma extensão Manifest V3 para Chrome (e navegadores baseados nele, como Brave e Edge) e Firefox.
 
 O plano completo do produto está no documento "Plano do Adblock para Twitch e outros apps".
 
@@ -19,6 +19,26 @@ A Twitch coloca os anúncios dentro do próprio stream de vídeo (playlists HLS
    silencia e cobre o player até o intervalo acabar (plano B).
 
 Nenhum dado sai do navegador. A extensão só fala com servidores da própria Twitch.
+
+## Bloqueio nos outros sites
+
+- **Regras de rede:** as listas [EasyList](https://easylist.to) (anúncios) e
+  EasyPrivacy (rastreadores) são convertidas no build em regras
+  `declarativeNetRequest` com o [abp2dnr](https://gitlab.com/eyeo/adblockplus/abc/abp2dnr).
+  Regras do tipo `||dominio^` são agrupadas: cerca de 112 mil filtros viram
+  13 mil regras, abaixo do limite de 30 mil que o Chrome garante.
+- **Filtros cosméticos:** escondem com CSS os banners e espaços que sobram. Os
+  seletores específicos do site entram de uma vez; os genéricos simples
+  (milhares de `.classe` e `#id`) só são aplicados quando aparecem na página.
+- **Sites permitidos:** no popup, desmarque "Bloquear neste site" para
+  desligar tudo naquele site (inclusive a Twitch).
+
+As listas ficam em `filters/`. Para atualizar:
+
+```bash
+npm run update:filters                       # baixa de easylist.to
+node scripts/update-filters.mjs ../easylist  # ou monta a partir de um clone de github.com/easylist/easylist
+```
 
 ## Instalar para testar
 
@@ -43,7 +63,7 @@ Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`
 
 ```bash
 npm test          # testes de unidade (Vitest)
-npm run test:e2e  # hook do worker num Chromium de verdade, com a Twitch simulada
+npm run test:e2e  # Chromium de verdade: hook do worker da Twitch (simulada) e bloqueio genérico
 ```
 
 As playlists de teste ficam em `tests/fixtures/playlists`. Quando a Twitch mudar
@@ -55,7 +75,8 @@ da correção.
 ```
 src/
   entrypoints/
-    background.ts              service worker: contador e selo do ícone
+    background.ts              service worker: regras, sites permitidos, cosméticos
+    cosmetic.content.ts        filtros cosméticos em todos os sites
     twitch-page.content.ts     roda na página (mundo MAIN): hook do Worker e do fetch
     twitch-bridge.content.ts   ponte entre a página e a extensão
     popup/                     liga e desliga, contador
@@ -65,8 +86,12 @@ src/
     messages.ts                mensagens entre worker, página e extensão
     worker/                    código que roda dentro do worker do player
     page/                      hook do Worker, captura de cabeçalhos, plano B
-  shared/storage.ts            configurações
-scripts/build-worker.mjs       empacota o código do worker como string
+  shared/                      configurações, filtros cosméticos, mensagens
+filters/                       listas EasyList e EasyPrivacy (texto)
+scripts/
+  build-worker.mjs             empacota o código do worker como string
+  build-rules.mjs              listas -> regras DNR e cosmetic.json (gerados em public/)
+  update-filters.mjs           atualiza as listas
 tests/
 ```
 
@@ -76,4 +101,4 @@ Os termos de uso da Twitch não permitem contornar anúncios. Projeto para uso p
 
 ## Licença
 
-GPL-3.0. Veja `LICENSE`.
+GPL-3.0. Veja `LICENSE`. As listas EasyList e EasyPrivacy são distribuídas sob GPL-3.0 ou CC BY-SA 3.0.
