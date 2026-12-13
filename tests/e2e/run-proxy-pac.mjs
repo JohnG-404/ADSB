@@ -12,17 +12,22 @@ const mod = await build({ entryPoints: [resolve(root, 'src/shared/proxy.ts')], b
 const { buildPacScript } = await import(`data:text/javascript,${encodeURIComponent(mod.outputFiles[0].text)}`);
 
 const seen = [];
-const proxy = createServer((req, res) => res.end()).listen(0);
+// O mesmo servidor serve o script PAC (GET /proxy.pac) e faz o papel de proxy.
+let pac = '';
+const proxy = createServer((req, res) => {
+  res.setHeader('content-type', 'application/x-ns-proxy-autoconfig');
+  res.end(pac);
+}).listen(0);
 proxy.on('connect', (req, socket) => {
   seen.push(req.url.split(':')[0]);
   socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
 });
 const port = proxy.address().port;
-const pac = buildPacScript({ enabled: true, scheme: 'http', host: '127.0.0.1', port });
+pac = buildPacScript({ enabled: true, scheme: 'http', host: '127.0.0.1', port });
 
 const browser = await chromium.launch({
-  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
-  args: [`--proxy-pac-url=data:application/x-ns-proxy-autoconfig;base64,${Buffer.from(pac).toString('base64')}`],
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chromium' }),
+  args: [`--proxy-pac-url=http://127.0.0.1:${port}/proxy.pac`],
 });
 const page = await browser.newPage();
 for (const url of ['https://usher.ttvnw.net/api/channel/hls/canal.m3u8', 'https://example.invalid/']) {
