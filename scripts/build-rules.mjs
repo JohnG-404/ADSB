@@ -2,7 +2,7 @@
 //  - public/rules/<lista>.json  regras de rede do Chrome (declarativeNetRequest)
 //  - public/cosmetic.json       filtros cosméticos (seletores CSS para esconder)
 // Os arquivos gerados não vão para o Git; rodam a cada build.
-import { convertFilter } from '@eyeo/abp2dnr';
+import { convertFilter, converterName } from './dnr-converter.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +43,7 @@ for (const name of LISTS) {
 }
 
 await writeFile(resolve(root, 'public/cosmetic.json'), JSON.stringify(cosmetic));
-console.log('regras de rede:', summary);
+console.log(`regras de rede (conversor: ${converterName}):`, summary);
 console.log('cosméticos:', {
   genericos: cosmetic.generic.length,
   dominios: Object.keys(cosmetic.specific).length,

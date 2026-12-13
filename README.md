@@ -24,7 +24,7 @@ Nenhum dado sai do navegador. A extensão só fala com servidores da própria Tw
 
 - **Regras de rede:** as listas [EasyList](https://easylist.to) (anúncios) e
   EasyPrivacy (rastreadores) são convertidas no build em regras
-  `declarativeNetRequest` com o [abp2dnr](https://gitlab.com/eyeo/adblockplus/abc/abp2dnr).
+  `declarativeNetRequest` com o conversor do Adblock Plus (mesmo do [abp2dnr](https://gitlab.com/eyeo/adblockplus/abc/abp2dnr), sem o módulo nativo).
   Regras do tipo `||dominio^` são agrupadas: cerca de 112 mil filtros viram
   13 mil regras, abaixo do limite de 30 mil que o Chrome garante.
 - **Filtros cosméticos:** escondem com CSS os banners e espaços que sobram. Os
