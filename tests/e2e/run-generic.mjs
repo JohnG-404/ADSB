@@ -24,7 +24,9 @@ const server = createServer((req, res) => {
 const port = server.address().port;
 
 const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'adsb-')), {
-  executablePath: process.env.CHROME_PATH,
+  // Extensões não rodam no "headless shell" padrão do Playwright: o canal
+  // "chromium" usa o Chromium completo em modo headless.
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chromium' }),
   headless: true,
   args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
 });
