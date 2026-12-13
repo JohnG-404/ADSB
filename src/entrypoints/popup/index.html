@@ -19,10 +19,15 @@
           <input id="site-enabled" type="checkbox" />
           <span>Bloquear neste site</span>
         </label>
+        <label class="toggle" id="streaming" hidden>
+          <input id="streaming-enabled" type="checkbox" />
+          <span>Tirar anúncios dos vídeos (<span id="streaming-name"></span>)</span>
+        </label>
+        <p class="hint" id="streaming-note" hidden>Experimental: se o vídeo falhar, desligue aqui.</p>
         <p class="hint" id="reload" hidden>Recarregue a página para aplicar.</p>
       </section>
 
-      <p class="count"><strong id="count">0</strong> intervalos da Twitch bloqueados</p>
+      <p class="count"><strong id="count">0</strong> intervalos comerciais bloqueados (Twitch e streamings)</p>
 
       <details>
         <summary>Sites permitidos (<span id="allow-count">0</span>)</summary>

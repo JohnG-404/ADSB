@@ -7,4 +7,6 @@ export const settings = {
   blockedCount: storage.defineItem<number>('local:blockedCount', { fallback: 0 }),
   /** Sites onde o bloqueio fica desligado (domínios, sem "www."). */
   allowlist: storage.defineItem<string[]>('local:allowlist', { fallback: [] }),
+  /** Streamings (ids de streaming/services.ts) onde o filtro de anúncios no vídeo fica desligado. */
+  streamingOff: storage.defineItem<string[]>('local:streamingOff', { fallback: [] }),
 };
