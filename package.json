@@ -1,6 +1,6 @@
 {
   "name": "adsb",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Bloqueador de anúncios para a Twitch e outros sites (extensão Manifest V3 para Chrome e Firefox)",
   "license": "GPL-3.0-only",

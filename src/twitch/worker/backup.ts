@@ -85,49 +85,114 @@ export interface BackupRequest {
   headers: GqlHeaders;
 }
 
-/** Guarda por canal a última opção que funcionou, para tentar ela primeiro. */
-const lastGood = new Map<string, { option: BackupOption; masterUrl: string; variants: Variant[] }>();
+/** Uma alternativa pronta: token já pedido e qualidades já conhecidas. */
+interface Candidate {
+  option: BackupOption;
+  masterUrl: string;
+  variants: Variant[];
+}
+
+/** Tokens da Twitch duram alguns minutos; renovamos antes disso. */
+export const CANDIDATE_TTL_MS = 4 * 60 * 1000;
+
+interface ChannelCache {
+  at: number;
+  candidates: Promise<Candidate[]>;
+  /** Opção em uso no intervalo atual. Ficamos nela para não trocar de stream a cada atualização. */
+  current?: BackupOption;
+}
+
+const cache = new Map<string, ChannelCache>();
 
 export function clearBackupCache(channel?: string): void {
-  if (channel) lastGood.delete(channel);
-  else lastGood.clear();
+  if (channel) cache.delete(channel);
+  else cache.clear();
 }
 
-async function tryVariants(doFetch: FetchFn, variants: Variant[], req: BackupRequest): Promise<{ variant: Variant; playlist: string } | undefined> {
-  const variant = pickClosestVariant(variants, req.wanted);
+async function loadCandidate(doFetch: FetchFn, channel: string, originalMasterUrl: string, option: BackupOption, headers: GqlHeaders): Promise<Candidate | undefined> {
+  try {
+    const token = await fetchAccessToken(doFetch, channel, option, headers);
+    if (!token) return undefined;
+    const masterUrl = buildUsherUrl(originalMasterUrl, token);
+    const res = await doFetch(masterUrl);
+    if (!res.ok) return undefined;
+    const variants = parseMasterPlaylist(await res.text(), masterUrl);
+    return variants.length > 0 ? { option, masterUrl, variants } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Pede, em paralelo, os tokens e as playlists mestre de todas as opções
+ * alternativas. Chamado assim que a live abre, para que no início do anúncio
+ * só falte baixar a playlist de mídia (menos tempo de travada).
+ */
+export function prepareBackups(doFetch: FetchFn, channel: string, originalMasterUrl: string, headers: GqlHeaders, now = Date.now()): Promise<Candidate[]> {
+  const cached = cache.get(channel);
+  if (cached && now - cached.at < CANDIDATE_TTL_MS) return cached.candidates;
+  const candidates = Promise.all(BACKUP_OPTIONS.map((o) => loadCandidate(doFetch, channel, originalMasterUrl, o, headers))).then((list) =>
+    list.filter((c): c is Candidate => c !== undefined),
+  );
+  cache.set(channel, { at: now, candidates, current: cached?.current });
+  return candidates;
+}
+
+function pixels(resolution: string): number {
+  const [w, h] = resolution.split('x').map(Number);
+  return (w ?? 0) * (h ?? 0);
+}
+
+/** Nota para comparar alternativas: igual à qualidade atual vale mais; depois, a maior. */
+export function qualityScore(variant: Variant, wanted: Pick<Variant, 'resolution' | 'frameRate'>): number {
+  const sameRes = variant.resolution === wanted.resolution;
+  const sameFps = Math.round(variant.frameRate) === Math.round(wanted.frameRate);
+  return (sameRes ? 2e7 : 0) + (sameRes && sameFps ? 1e7 : 0) + Math.min(pixels(variant.resolution), 9e6) + variant.frameRate;
+}
+
+async function tryCandidate(doFetch: FetchFn, c: Candidate, req: BackupRequest): Promise<BackupResult | undefined> {
+  const variant = pickClosestVariant(c.variants, req.wanted);
   if (!variant) return undefined;
-  const res = await doFetch(variant.url);
-  if (!res.ok) return undefined;
-  const playlist = await res.text();
-  return analyzeMediaPlaylist(playlist).hasAds ? undefined : { variant, playlist };
+  try {
+    const res = await doFetch(variant.url);
+    if (!res.ok) return undefined;
+    const playlist = await res.text();
+    return analyzeMediaPlaylist(playlist).hasAds ? undefined : { option: c.option, masterUrl: c.masterUrl, variant, playlist };
+  } catch {
+    return undefined;
+  }
 }
 
-export async function findCleanPlaylist(doFetch: FetchFn, req: BackupRequest): Promise<BackupResult | undefined> {
-  const cached = lastGood.get(req.channel);
-  if (cached) {
-    try {
-      const hit = await tryVariants(doFetch, cached.variants, req);
-      if (hit) return { option: cached.option, masterUrl: cached.masterUrl, ...hit };
-    } catch {
-      // segue para as outras opções
-    }
-    lastGood.delete(req.channel);
+async function bestOf(doFetch: FetchFn, candidates: Candidate[], req: BackupRequest, current?: BackupOption): Promise<BackupResult | undefined> {
+  // Se já estamos numa alternativa e ela continua limpa, ficamos nela:
+  // trocar de stream no meio do intervalo causa outra travada.
+  const sticky = current && candidates.find((c) => c.option === current);
+  if (sticky) {
+    const hit = await tryCandidate(doFetch, sticky, req);
+    if (hit) return hit;
   }
-  for (const option of BACKUP_OPTIONS) {
-    try {
-      const token = await fetchAccessToken(doFetch, req.channel, option, req.headers);
-      if (!token) continue;
-      const masterUrl = buildUsherUrl(req.originalMasterUrl, token);
-      const res = await doFetch(masterUrl);
-      if (!res.ok) continue;
-      const variants = parseMasterPlaylist(await res.text(), masterUrl);
-      const hit = await tryVariants(doFetch, variants, req);
-      if (!hit) continue;
-      lastGood.set(req.channel, { option, masterUrl, variants });
-      return { option, masterUrl, ...hit };
-    } catch {
-      // tenta a próxima opção
-    }
+  const results = await Promise.all(candidates.map((c) => tryCandidate(doFetch, c, req)));
+  let best: BackupResult | undefined;
+  for (const r of results) if (r && (!best || qualityScore(r.variant, req.wanted) > qualityScore(best.variant, req.wanted))) best = r;
+  return best;
+}
+
+export async function findCleanPlaylist(doFetch: FetchFn, req: BackupRequest, now = Date.now()): Promise<BackupResult | undefined> {
+  let candidates = await prepareBackups(doFetch, req.channel, req.originalMasterUrl, req.headers, now);
+  let best = await bestOf(doFetch, candidates, req, cache.get(req.channel)?.current);
+  if (!best) {
+    // Tokens podem ter expirado ou sido pedidos antes de termos os cabeçalhos: tenta de novo uma vez.
+    cache.delete(req.channel);
+    candidates = await prepareBackups(doFetch, req.channel, req.originalMasterUrl, req.headers, now);
+    best = await bestOf(doFetch, candidates, req);
   }
-  return undefined;
+  const entry = cache.get(req.channel);
+  if (entry) entry.current = best?.option;
+  return best;
+}
+
+/** Fim do intervalo: a próxima escolha começa do zero. */
+export function endBackup(channel: string): void {
+  const entry = cache.get(channel);
+  if (entry) entry.current = undefined;
 }

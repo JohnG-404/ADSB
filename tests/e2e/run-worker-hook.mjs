@@ -36,6 +36,7 @@ await context.route('**/*', (route) => {
   }
   if (url.includes('/v1/playlist/main/') || url.includes('/v1/playlist/embed/')) return route.fulfill({ headers: cors, body: fx('ad-midroll.m3u8') });
   if (url.includes('/v1/playlist/popout/')) return route.fulfill({ headers: cors, body: fx('live.m3u8') });
+  if (url.includes('ttvnw.net') || url.includes('twitch.tv')) return route.fulfill({ status: 404, headers: cors, body: '' });
   return route.continue();
 });
 

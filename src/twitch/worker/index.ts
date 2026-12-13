@@ -14,7 +14,7 @@
 import { analyzeMediaPlaylist, stripAds } from '../detect';
 import { ADSB_KEY, isAdsbMessage, type FromWorker, type GqlHeaders, type ToWorker } from '../messages';
 import { channelFromMasterUrl, parseMasterPlaylist } from '../playlist';
-import { clearBackupCache, findCleanPlaylist } from './backup';
+import { clearBackupCache, endBackup, findCleanPlaylist, prepareBackups } from './backup';
 
 // Tipagem mínima do escopo do worker (o projeto compila com a lib DOM).
 declare const self: {
@@ -71,8 +71,10 @@ async function handleMaster(url: string, channel: string, res: Response): Promis
   for (const v of parseMasterPlaylist(text, url)) {
     state.media.set(v.url, { channel, masterUrl: url, resolution: v.resolution, frameRate: v.frameRate });
   }
-  // Nova sessão de playlist para o canal: a última alternativa pode ter expirado.
+  // Nova sessão de playlist: descarta alternativas antigas e já prepara as novas,
+  // para que no início de um anúncio só falte baixar a playlist de mídia.
   clearBackupCache(channel);
+  void prepareBackups(realFetch, channel, url, state.headers).catch(() => undefined);
   return withText(res, text);
 }
 
@@ -84,6 +86,7 @@ async function handleMedia(info: MediaInfo, res: Response): Promise<Response> {
   if (!analysis.hasAds) {
     if (wasInAd) {
       state.inAd.delete(info.channel);
+      endBackup(info.channel);
       post({ type: 'ad-end', channel: info.channel });
     }
     return withText(res, text);
