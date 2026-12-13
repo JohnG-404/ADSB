@@ -1,0 +1,37 @@
+// Confere no Chromium de verdade que o script PAC gerado é válido e manda só
+// a playlist da Twitch para o proxy. Um proxy local anota os destinos.
+// Uso: node tests/e2e/run-proxy-pac.mjs
+import { build } from 'esbuild';
+import { createServer } from 'node:http';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const mod = await build({ entryPoints: [resolve(root, 'src/shared/proxy.ts')], bundle: true, write: false, format: 'esm' });
+const { buildPacScript } = await import(`data:text/javascript,${encodeURIComponent(mod.outputFiles[0].text)}`);
+
+const seen = [];
+const proxy = createServer((req, res) => res.end()).listen(0);
+proxy.on('connect', (req, socket) => {
+  seen.push(req.url.split(':')[0]);
+  socket.end('HTTP/1.1 403 Forbidden\r\n\r\n');
+});
+const port = proxy.address().port;
+const pac = buildPacScript({ enabled: true, scheme: 'http', host: '127.0.0.1', port });
+
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+  args: [`--proxy-pac-url=data:application/x-ns-proxy-autoconfig;base64,${Buffer.from(pac).toString('base64')}`],
+});
+const page = await browser.newPage();
+for (const url of ['https://usher.ttvnw.net/api/channel/hls/canal.m3u8', 'https://example.invalid/']) {
+  await page.goto(url, { timeout: 8000 }).catch(() => undefined);
+}
+await browser.close();
+proxy.close();
+
+console.log('pelo proxy:', seen);
+const ok = seen.includes('usher.ttvnw.net') && !seen.includes('example.invalid');
+console.log(ok ? 'OK: só a playlist da Twitch passou pelo proxy' : 'FALHOU');
+process.exit(ok ? 0 : 1);

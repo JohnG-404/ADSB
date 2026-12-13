@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ADSB - configurações</title>
+    <meta name="manifest.open_in_tab" content="true" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>ADSB - configurações</h1>
+
+      <section>
+        <h2>Proxy para a Twitch (opcional)</h2>
+        <p>
+          A Twitch escolhe se mostra anúncio pela região de quem pede a playlist da live.
+          Com um proxy em um país com poucos anúncios, a extensão precisa trocar menos de stream
+          e as travadas diminuem. Só a playlist (<code>usher.ttvnw.net</code>) passa pelo proxy:
+          vídeo, chat e login continuam diretos. Se o proxy cair, a playlist volta a ir direto.
+        </p>
+        <p class="warn">Use só um proxy em que você confia: ele vê quais canais você assiste.</p>
+        <form id="proxy-form">
+          <label>
+            Tipo
+            <select id="proxy-scheme">
+              <option value="http">HTTP</option>
+              <option value="https">HTTPS</option>
+              <option value="socks5">SOCKS5</option>
+            </select>
+          </label>
+          <label>
+            Endereço (host:porta)
+            <input id="proxy-address" type="text" placeholder="proxy.exemplo.com:8080" autocomplete="off" />
+          </label>
+          <label class="toggle">
+            <input id="proxy-enabled" type="checkbox" />
+            Usar o proxy
+          </label>
+          <div class="actions">
+            <button type="submit">Salvar</button>
+            <span id="proxy-status" role="status"></span>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2>Sites permitidos</h2>
+        <p>Nesses sites o bloqueio fica desligado.</p>
+        <form id="allow-form" class="row">
+          <input id="allow-input" type="text" placeholder="exemplo.com" autocomplete="off" />
+          <button type="submit">Adicionar</button>
+        </form>
+        <ul id="allowlist"></ul>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

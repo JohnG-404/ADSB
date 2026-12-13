@@ -1,5 +1,6 @@
 import { cosmeticsForHost, isAllowlisted, type CosmeticData } from '../shared/cosmetic';
 import type { CosmeticReply, ToBackground } from '../shared/messages';
+import { buildPacScript, firefoxProxyInfo, PROXIED_HOSTS, type ProxyConfig } from '../shared/proxy';
 import { settings } from '../shared/storage';
 
 /** Conjuntos de regras declarados no manifesto (wxt.config.ts). */
@@ -44,10 +45,51 @@ export default defineBackground(() => {
     });
   }
 
+  // Proxy da playlist da Twitch. A permissão "proxy" é opcional: só existe
+  // depois que o usuário ativa o proxy nas configurações.
+  async function effectiveProxy(): Promise<ProxyConfig> {
+    const config = await settings.proxy.getValue();
+    const enabled = await settings.enabled.getValue();
+    return { ...config, enabled: config.enabled && enabled && !!config.host };
+  }
+
+  type FirefoxOnRequest = { addListener(l: (d: { url: string }) => unknown, f: { urls: string[] }): void };
+  const firefoxOnRequest = () => (browser as unknown as { proxy?: { onRequest?: FirefoxOnRequest } }).proxy?.onRequest;
+  let firefoxRegistered = false;
+  function registerFirefoxProxy() {
+    // Firefox: decide requisição por requisição. Registrado logo no início para
+    // que o evento acorde o service worker.
+    const onRequest = firefoxOnRequest();
+    if (!onRequest || firefoxRegistered) return;
+    firefoxRegistered = true;
+    onRequest.addListener(async (details) => firefoxProxyInfo(await effectiveProxy(), new URL(details.url).hostname), {
+      urls: PROXIED_HOSTS.map((h) => `*://${h}/*`),
+    });
+  }
+  registerFirefoxProxy();
+
+  async function applyProxy() {
+    if (!(await browser.permissions.contains({ permissions: ['proxy'] }))) return;
+    if (firefoxOnRequest()) return registerFirefoxProxy();
+    // Chrome: script PAC só com os endereços da playlist.
+    const config = await effectiveProxy();
+    if (config.enabled) {
+      await browser.proxy.settings.set({ value: { mode: 'pac_script', pacScript: { data: buildPacScript(config) } }, scope: 'regular' });
+    } else {
+      await browser.proxy.settings.clear({ scope: 'regular' });
+    }
+  }
+
   void applyEnabled();
   void applyAllowlist();
-  settings.enabled.watch(() => void applyEnabled());
+  void applyProxy();
+  settings.enabled.watch(() => {
+    void applyEnabled();
+    void applyProxy();
+  });
   settings.allowlist.watch(() => void applyAllowlist());
+  settings.proxy.watch(() => void applyProxy());
+  browser.permissions.onAdded.addListener(() => void applyProxy());
 
   browser.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     // Só aceita mensagens dos nossos próprios scripts.
