@@ -27,3 +27,31 @@ h1 {
   opacity: 0.7;
   font-size: 12px;
 }
+#site {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+.host {
+  margin: 0 0 8px;
+  font-weight: 600;
+  word-break: break-all;
+}
+details {
+  margin-top: 12px;
+}
+#allowlist {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+#allowlist li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+#allowlist button {
+  font: inherit;
+  font-size: 12px;
+}

@@ -10,10 +10,24 @@
       <h1>ADSB</h1>
       <label class="toggle">
         <input id="enabled" type="checkbox" />
-        <span>Bloquear anúncios da Twitch</span>
+        <span>Bloqueio ligado</span>
       </label>
-      <p class="count"><strong id="count">0</strong> intervalos bloqueados</p>
-      <p class="hint">Se a live travar, desligue e recarregue a página.</p>
+
+      <section id="site" hidden>
+        <p class="host" id="host"></p>
+        <label class="toggle">
+          <input id="site-enabled" type="checkbox" />
+          <span>Bloquear neste site</span>
+        </label>
+        <p class="hint" id="reload" hidden>Recarregue a página para aplicar.</p>
+      </section>
+
+      <p class="count"><strong id="count">0</strong> intervalos da Twitch bloqueados</p>
+
+      <details>
+        <summary>Sites permitidos (<span id="allow-count">0</span>)</summary>
+        <ul id="allowlist"></ul>
+      </details>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

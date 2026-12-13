@@ -2,6 +2,8 @@
   "extends": "./.wxt/tsconfig.json",
   "compilerOptions": {
     "strict": true,
+    "allowJs": true,
+    "checkJs": false,
     "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
