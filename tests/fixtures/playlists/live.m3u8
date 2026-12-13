@@ -1,0 +1,17 @@
+#EXTM3U
+#EXT-X-VERSION:3
+#EXT-X-TARGETDURATION:6
+#EXT-X-MEDIA-SEQUENCE:1000
+#EXT-X-TWITCH-ELAPSED-SECS:2000.000
+#EXT-X-TWITCH-TOTAL-SECS:2010.000
+#EXT-X-PROGRAM-DATE-TIME:2026-12-13T16:00:00.000Z
+#EXTINF:2.000,live
+https://video-edge.example.net/v1/segment/live-1000.ts
+#EXT-X-PROGRAM-DATE-TIME:2026-12-13T16:00:02.000Z
+#EXTINF:2.000,live
+https://video-edge.example.net/v1/segment/live-1001.ts
+#EXT-X-PROGRAM-DATE-TIME:2026-12-13T16:00:04.000Z
+#EXTINF:2.000,live
+https://video-edge.example.net/v1/segment/live-1002.ts
+#EXT-X-TWITCH-PREFETCH:https://video-edge.example.net/v1/segment/live-1003.ts
+#EXT-X-TWITCH-PREFETCH:https://video-edge.example.net/v1/segment/live-1004.ts
