@@ -1,8 +1,11 @@
 // Proxy opcional para a playlist da Twitch.
 //
-// A Twitch decide se insere anúncio pela região de quem pede a playlist.
-// Com um proxy num país com poucos anúncios, só a playlist mestre
-// (usher.ttvnw.net) passa por ele; vídeo, chat e login continuam diretos.
+// A Twitch decide se insere anúncio pela região de quem pede as playlists.
+// Com um proxy num país com poucos anúncios, só as playlists passam por ele:
+//  - a playlist mestre (usher.ttvnw.net);
+//  - as playlists de mídia (video-weaver / *.playlist.*), onde o anúncio é
+//    costurado no stream.
+// Os segmentos de vídeo, o chat e o login continuam diretos.
 
 export type ProxyScheme = 'http' | 'https' | 'socks5';
 
@@ -13,8 +16,19 @@ export interface ProxyConfig {
   port: number;
 }
 
-/** Únicos endereços enviados pelo proxy. */
-export const PROXIED_HOSTS = ['usher.ttvnw.net'] as const;
+/** Padrões (no formato do shExpMatch do PAC) dos únicos endereços enviados pelo proxy. */
+export const PROXIED_HOST_PATTERNS = [
+  'usher.ttvnw.net',
+  '*.playlist.ttvnw.net',
+  '*.playlist.live-video.net',
+  'video-weaver.*.hls.ttvnw.net',
+] as const;
+
+/** Filtros de URL do Firefox que cobrem os padrões acima (o resto é filtrado por isProxiedHost). */
+export const PROXIED_URL_FILTERS = ['*://usher.ttvnw.net/*', '*://*.playlist.ttvnw.net/*', '*://*.playlist.live-video.net/*', '*://*.hls.ttvnw.net/*'];
+
+const PROXIED_HOST_REGEX =
+  /^(?:usher\.ttvnw\.net|[a-z0-9-]+\.playlist\.(?:ttvnw|live-video)\.net|video-weaver\.[a-z0-9-]+\.hls\.ttvnw\.net)$/i;
 
 export const DEFAULT_PROXY: ProxyConfig = { enabled: false, scheme: 'http', host: '', port: 8080 };
 
@@ -39,15 +53,14 @@ export function parseProxyAddress(input: string, fallbackScheme: ProxyScheme = '
 }
 
 export function isProxiedHost(host: string): boolean {
-  const h = host.toLowerCase();
-  return PROXIED_HOSTS.some((p) => h === p || h.endsWith(`.${p}`));
+  return PROXIED_HOST_REGEX.test(host);
 }
 
-/** Script PAC para o Chrome: só os PROXIED_HOSTS vão pelo proxy. */
+/** Script PAC para o Chrome: só as playlists da Twitch vão pelo proxy. */
 export function buildPacScript(config: ProxyConfig): string {
   const kind = config.scheme === 'socks5' ? 'SOCKS5' : config.scheme === 'https' ? 'HTTPS' : 'PROXY';
   const target = `${kind} ${config.host}:${config.port}`;
-  const conds = PROXIED_HOSTS.map((h) => `host === ${JSON.stringify(h)} || dnsDomainIs(host, ${JSON.stringify(`.${h}`)})`).join(' || ');
+  const conds = PROXIED_HOST_PATTERNS.map((p) => `shExpMatch(host, ${JSON.stringify(p)})`).join(' || ');
   // Se o proxy cair, a playlist segue direto em vez de a live parar.
   return `function FindProxyForURL(url, host) {\n  if (${conds}) return ${JSON.stringify(`${target}; DIRECT`)};\n  return "DIRECT";\n}`;
 }

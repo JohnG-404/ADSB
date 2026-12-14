@@ -1,6 +1,6 @@
 import { cosmeticsForHost, isAllowlisted, type CosmeticData } from '../shared/cosmetic';
 import type { CosmeticReply, ToBackground } from '../shared/messages';
-import { buildPacScript, firefoxProxyInfo, PROXIED_HOSTS, type ProxyConfig } from '../shared/proxy';
+import { buildPacScript, firefoxProxyInfo, PROXIED_URL_FILTERS, type ProxyConfig } from '../shared/proxy';
 import { settings } from '../shared/storage';
 
 /** Conjuntos de regras declarados no manifesto (wxt.config.ts). */
@@ -63,7 +63,7 @@ export default defineBackground(() => {
     if (!onRequest || firefoxRegistered) return;
     firefoxRegistered = true;
     onRequest.addListener(async (details) => firefoxProxyInfo(await effectiveProxy(), new URL(details.url).hostname), {
-      urls: PROXIED_HOSTS.map((h) => `*://${h}/*`),
+      urls: PROXIED_URL_FILTERS,
     });
   }
   registerFirefoxProxy();

@@ -30,13 +30,22 @@ const browser = await chromium.launch({
   args: [`--proxy-pac-url=http://127.0.0.1:${port}/proxy.pac`],
 });
 const page = await browser.newPage();
-for (const url of ['https://usher.ttvnw.net/api/channel/hls/canal.m3u8', 'https://example.invalid/']) {
+for (const url of [
+  'https://usher.ttvnw.net/api/channel/hls/canal.m3u8',
+  'https://abc.playlist.ttvnw.net/v1/playlist/x.m3u8',
+  'https://video-edge-1.gru01.abs.hls.ttvnw.net/v1/segment/x.ts',
+  'https://example.invalid/',
+]) {
   await page.goto(url, { timeout: 8000 }).catch(() => undefined);
 }
 await browser.close();
 proxy.close();
 
 console.log('pelo proxy:', seen);
-const ok = seen.includes('usher.ttvnw.net') && !seen.includes('example.invalid');
-console.log(ok ? 'OK: só a playlist da Twitch passou pelo proxy' : 'FALHOU');
+const ok =
+  seen.includes('usher.ttvnw.net') &&
+  seen.includes('abc.playlist.ttvnw.net') &&
+  !seen.includes('video-edge-1.gru01.abs.hls.ttvnw.net') &&
+  !seen.includes('example.invalid');
+console.log(ok ? 'OK: só as playlists da Twitch passaram pelo proxy' : 'FALHOU');
 process.exit(ok ? 0 : 1);

@@ -26,7 +26,7 @@ Esses dados não saem do seu computador e são apagados quando você remove a ex
   alternativas, sem anúncio, usando os mesmos cabeçalhos que o site já usa.
   Nenhum dado é enviado a terceiros.
 - **Proxy (opcional):** se você configurar um proxy, apenas os pedidos de
-  playlist da Twitch (`usher.ttvnw.net`) passam por ele. O dono do proxy
+  playlist da Twitch (`usher.ttvnw.net` e as playlists de mídia) passam por ele. O dono do proxy
   consegue ver quais canais você assiste. O proxy é escolhido por você;
   a extensão não fornece nenhum.
 

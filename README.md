@@ -63,8 +63,8 @@ Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`
 
 Pelo link "Configurações" no popup:
 
-- **Proxy para a Twitch (opcional):** só a playlist da live (`usher.ttvnw.net`)
-  passa pelo proxy. Com um proxy em um país com poucos anúncios, a extensão troca
+- **Proxy para a Twitch (opcional):** só as playlists da live (`usher.ttvnw.net` e as
+  playlists de mídia, onde o anúncio é inserido) passam pelo proxy. Com um proxy em um país com poucos anúncios, a extensão troca
   menos de stream. A permissão `proxy` só é pedida quando você ativa essa opção.
 - **Sites permitidos:** adicionar e remover sites em que o bloqueio fica desligado.
 
