@@ -59,11 +59,25 @@ eles mexem no mesmo player e um atrapalha o outro.
 
 Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`.
 
+## Configurações
+
+Pelo link "Configurações" no popup:
+
+- **Proxy para a Twitch (opcional):** só as playlists da live (`usher.ttvnw.net` e as
+  playlists de mídia, onde o anúncio é inserido) passam pelo proxy. Com um proxy em um país com poucos anúncios, a extensão troca
+  menos de stream. A permissão `proxy` só é pedida quando você ativa essa opção.
+- **Sites permitidos:** adicionar e remover sites em que o bloqueio fica desligado.
+
+## Publicação
+
+Passo a passo para a Firefox Add-ons e a Chrome Web Store em `docs/publicacao.md`.
+Política de privacidade em `docs/privacidade.md`.
+
 ## Testes
 
 ```bash
 npm test          # testes de unidade (Vitest)
-npm run test:e2e  # Chromium de verdade: hook do worker da Twitch (simulada) e bloqueio genérico
+npm run test:e2e  # Chromium de verdade: Twitch simulada, bloqueio genérico e script do proxy
 ```
 
 As playlists de teste ficam em `tests/fixtures/playlists`. Quando a Twitch mudar

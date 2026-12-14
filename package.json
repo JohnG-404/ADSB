@@ -1,6 +1,6 @@
 {
   "name": "adsb",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Bloqueador de anúncios para a Twitch e outros sites (extensão Manifest V3 para Chrome e Firefox)",
   "license": "GPL-3.0-only",
@@ -15,7 +15,7 @@
     "typecheck": "npm run gen && wxt prepare && tsc --noEmit",
     "test": "vitest run",
     "postinstall": "wxt prepare",
-    "test:e2e": "npm run build && node tests/e2e/run-worker-hook.mjs && node tests/e2e/run-generic.mjs",
+    "test:e2e": "npm run build && node tests/e2e/run-worker-hook.mjs && node tests/e2e/run-generic.mjs && node tests/e2e/run-proxy-pac.mjs",
     "gen": "node scripts/build-worker.mjs && node scripts/build-rules.mjs",
     "update:filters": "node scripts/update-filters.mjs"
   },

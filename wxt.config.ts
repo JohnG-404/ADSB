@@ -6,6 +6,8 @@ export default defineConfig({
     name: 'ADSB - bloqueador de anúncios',
     description: 'Bloqueia anúncios nas lives da Twitch e em outros sites, com as listas EasyList e EasyPrivacy.',
     permissions: ['storage', 'declarativeNetRequest'],
+    // Pedida só quando o usuário liga o proxy da Twitch nas configurações.
+    optional_permissions: ['proxy'],
     // <all_urls>: filtros cosméticos em todos os sites e nome do site atual no popup.
     host_permissions: ['<all_urls>'],
     declarative_net_request: {

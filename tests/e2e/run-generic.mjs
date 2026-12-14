@@ -51,7 +51,12 @@ const result = await check();
 
 // Com o site na lista de permitidos, nada deve ser bloqueado.
 await sw.evaluate(() => chrome.storage.local.set({ allowlist: ['localhost'] }));
-await page.waitForTimeout(1000);
+// Espera a regra dinâmica de site permitido ser criada (no CI pode demorar).
+for (let i = 0; i < 50; i++) {
+  const rules = await sw.evaluate(() => chrome.declarativeNetRequest.getDynamicRules());
+  if (rules.some((r) => r.action.type === 'allowAllRequests')) break;
+  await page.waitForTimeout(200);
+}
 const allowed = await check();
 await context.close();
 server.close();
