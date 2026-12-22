@@ -1,9 +1,42 @@
 # ADSB
 
-Bloqueador de anúncios para a Twitch e para outros sites.
-É uma extensão Manifest V3 para Chrome (e navegadores baseados nele, como Brave e Edge) e Firefox.
+Estudo técnico de uma extensão de navegador (Manifest V3) que bloqueia anúncios na Twitch e em outros sites, para uso pessoal.
 
-O plano completo do produto está no documento "Plano do Adblock para Twitch e outros apps".
+> **Aviso:** os termos de uso da Twitch não permitem contornar anúncios. Este
+> projeto existe para estudo e uso pessoal e não é publicado em lojas de extensões.
+> Quem usa assume o risco.
+
+## Estado do projeto
+
+Versão 0.2.0, experimental. Compila para Chrome (e navegadores baseados nele, como
+Brave e Edge) e para Firefox 128 ou mais novo.
+
+- **Na `main`:** troca de playlist na Twitch e bloqueio genérico com EasyList e EasyPrivacy.
+- **Fora da `main`, em pull requests abertos:** proxy opcional ([JohnG-404/ADSB#3](https://github.com/JohnG-404/ADSB/pull/3))
+  e anúncios em vídeo de outros streamings ([JohnG-404/ADSB#4](https://github.com/JohnG-404/ADSB/pull/4)).
+
+<img src="docs/imagens/popup.png" width="260" alt="Popup da extensão em example.com: bloqueio ligado, opção de bloquear neste site, contador de intervalos da Twitch em zero e lista de sites permitidos vazia">
+
+## Instalação
+
+```bash
+git clone https://github.com/JohnG-404/ADSB
+cd ADSB
+npm install
+npm run build           # Chrome  -> .output/chrome-mv3
+npm run build:firefox   # Firefox -> .output/firefox-mv3
+```
+
+- **Chrome / Edge / Brave:** abra `chrome://extensions`, ligue o "Modo do
+  desenvolvedor", clique em "Carregar sem compactação" e escolha `.output/chrome-mv3`.
+- **Firefox (128 ou mais novo):** abra `about:debugging#/runtime/this-firefox`,
+  clique em "Carregar extensão temporária" e escolha `.output/firefox-mv3/manifest.json`.
+  Se o ícone da extensão pedir, conceda o acesso aos sites.
+
+Não use junto com outros bloqueadores específicos da Twitch (vaft, TTV LOL PRO):
+eles mexem no mesmo player e um atrapalha o outro.
+
+Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`.
 
 ## Como funciona na Twitch
 
@@ -40,31 +73,18 @@ npm run update:filters                       # baixa de easylist.to
 node scripts/update-filters.mjs ../easylist  # ou monta a partir de um clone de github.com/easylist/easylist
 ```
 
-## Instalar para testar
-
-```bash
-npm install
-npm run build           # Chrome  -> .output/chrome-mv3
-npm run build:firefox   # Firefox -> .output/firefox-mv3
-```
-
-- **Chrome / Edge / Brave:** abra `chrome://extensions`, ligue o "Modo do
-  desenvolvedor", clique em "Carregar sem compactação" e escolha `.output/chrome-mv3`.
-- **Firefox (128 ou mais novo):** abra `about:debugging#/runtime/this-firefox`,
-  clique em "Carregar extensão temporária" e escolha `.output/firefox-mv3/manifest.json`.
-  No Firefox, conceda o acesso aos sites da Twitch quando o ícone da extensão pedir.
-
-Não use junto com outros bloqueadores específicos da Twitch (vaft, TTV LOL PRO):
-eles mexem no mesmo player e um atrapalha o outro.
-
-Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`.
-
 ## Testes
 
 ```bash
 npm test          # testes de unidade (Vitest)
 npm run test:e2e  # Chromium de verdade: hook do worker da Twitch (simulada) e bloqueio genérico
 ```
+
+Os testes de ponta a ponta usam o Chromium do Playwright (`npx playwright install chromium`).
+
+No Windows, com `core.autocrlf=true`, o Git converte as playlists de teste para CRLF e
+dois testes falham: um de unidade (`playlist.test.ts`) e o do hook do worker. Para
+rodar os testes, clone com `git clone -c core.autocrlf=false https://github.com/JohnG-404/ADSB`.
 
 As playlists de teste ficam em `tests/fixtures/playlists`. Quando a Twitch mudar
 o formato dos anúncios, grave a playlist real, salve lá e escreva o teste antes
@@ -94,10 +114,6 @@ scripts/
   update-filters.mjs           atualiza as listas
 tests/
 ```
-
-## Aviso
-
-Os termos de uso da Twitch não permitem contornar anúncios. Projeto para uso pessoal.
 
 ## Licença
 
