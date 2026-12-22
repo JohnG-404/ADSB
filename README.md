@@ -53,6 +53,16 @@ A Twitch coloca os anúncios dentro do próprio stream de vídeo (playlists HLS
 
 Nenhum dado sai do navegador. A extensão só fala com servidores da própria Twitch.
 
+## Limitações
+
+- O último teste real na Twitch está **pendente**: a versão atual não tem teste confirmado
+  em uma live de verdade. Os testes automáticos usam uma Twitch simulada.
+- Funciona só em lives. Vídeos gravados (VODs) não são tratados.
+- Depende de detalhes internos da Twitch (formato das playlists, tipos de player, API
+  `gql` e worker do player) e pode parar de funcionar quando eles mudam.
+
+Detalhes em [docs/limitacoes.md](docs/limitacoes.md).
+
 ## Bloqueio nos outros sites
 
 - **Regras de rede:** as listas [EasyList](https://easylist.to) (anúncios) e
