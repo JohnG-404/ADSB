@@ -51,7 +51,16 @@ A Twitch coloca os anúncios dentro do próprio stream de vídeo (playlists HLS
 3. Se nenhuma alternativa estiver limpa, remove os segmentos de anúncio e
    silencia e cobre o player até o intervalo acabar (plano B).
 
-Nenhum dado sai do navegador. A extensão só fala com servidores da própria Twitch.
+## Permissões e privacidade
+
+- **Permissões:** `storage` (configurações), `declarativeNetRequest` (regras de rede) e
+  acesso a todos os sites (regras das listas, filtros cosméticos e nome do site no popup).
+- **Dados:** a extensão não envia dados a terceiros. Na Twitch, ela lê os cabeçalhos que o
+  site manda para `gql.twitch.tv`, inclusive `Authorization`, `Client-Integrity` e
+  `Device-ID`, e os reenvia só para lá, para pedir outro token de reprodução.
+- **Armazenamento:** as configurações e o contador ficam em `storage.local`, no navegador.
+
+Detalhes em [docs/permissoes-e-privacidade.md](docs/permissoes-e-privacidade.md).
 
 ## Limitações
 
