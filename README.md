@@ -111,6 +111,8 @@ da correção.
 
 ## Estrutura
 
+O caminho entre página, worker, playlist e plano B está em [docs/arquitetura.md](docs/arquitetura.md).
+
 ```
 src/
   entrypoints/
