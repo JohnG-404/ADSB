@@ -1,0 +1,2 @@
+# Os testes comparam estas playlists byte a byte: mantém LF também no Windows.
+tests/fixtures/playlists/*.m3u8 text eol=lf
