@@ -85,7 +85,14 @@ Detalhes em [docs/limitacoes.md](docs/limitacoes.md).
 - **Sites permitidos:** no popup, desmarque "Bloquear neste site" para
   desligar tudo naquele site (inclusive a Twitch).
 
-As listas ficam em `filters/`. Para atualizar:
+As listas ficam em `filters/`. O cabeçalho das duas cópias registra
+**13/12/2026, 18:27:53 GMT**. Essa pode não ser a data da lista original: quando monta as
+listas a partir de um clone, o `update-filters.mjs` grava a hora da montagem.
+
+As listas são mantidas pelos [autores da EasyList](https://easylist.to), com
+[licença própria](https://easylist.to/pages/licence.html).
+
+Para atualizar:
 
 ```bash
 npm run update:filters                       # baixa de easylist.to
