@@ -108,9 +108,8 @@ npm run test:e2e  # Chromium de verdade: hook do worker da Twitch (simulada) e b
 
 Os testes de ponta a ponta usam o Chromium do Playwright (`npx playwright install chromium`).
 
-No Windows, com `core.autocrlf=true`, o Git converte as playlists de teste para CRLF e
-dois testes falham: um de unidade (`playlist.test.ts`) e o do hook do worker. Para
-rodar os testes, clone com `git clone -c core.autocrlf=false https://github.com/JohnG-404/ADSB`.
+O `.gitattributes` mantém as playlists de teste com fim de linha LF, também no Windows.
+Em um clone feito antes desse ajuste, os testes ainda podem falhar por causa do CRLF: clone de novo.
 
 As playlists de teste ficam em `tests/fixtures/playlists`. Quando a Twitch mudar
 o formato dos anúncios, grave a playlist real, salve lá e escreva o teste antes
