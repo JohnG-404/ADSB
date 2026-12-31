@@ -102,8 +102,10 @@ async function handleMedia(info: MediaInfo, res: Response): Promise<Response> {
   if (!wasInAd) {
     state.inAd.add(info.channel);
     post({ type: 'ad-start', channel: info.channel, replaced: backup !== undefined });
-  } else if (backup) {
-    post({ type: 'ad-replaced', channel: info.channel });
+  } else {
+    // A alternativa pode aparecer ou sumir no meio do intervalo: a página precisa
+    // saber para tirar ou pôr o aviso.
+    post({ type: backup ? 'ad-replaced' : 'ad-uncovered', channel: info.channel });
   }
 
   if (backup) return withText(res, backup.playlist);

@@ -37,9 +37,9 @@ Não há teste automático no Firefox.
   (VODs) passam sem alteração.
 - **O plano B não mostra a live.** Ele tira os segmentos de anúncio, silencia o vídeo e
   cobre o player até o intervalo acabar.
-- **O plano B pode ficar sem o aviso.** Se o intervalo começa com uma alternativa limpa
-  e ela deixa de existir no meio, os segmentos de anúncio saem, mas o vídeo não é
-  silenciado nem coberto. O player pode só parar.
+- **O aviso depende das atualizações da playlist.** Se a alternativa limpa some no meio
+  do intervalo, o vídeo é silenciado e coberto na atualização seguinte. Uma parada sem
+  anúncio na playlist (rede, erro do player) não gera aviso.
 - **A qualidade pode mudar.** Se a alternativa não tiver a mesma resolução, entra a mais próxima.
 - **Filtros não suportados.** Regras das listas com sintaxe estendida (como `#?#` e
   `#$#`) e as que o conversor não aceita são ignoradas.

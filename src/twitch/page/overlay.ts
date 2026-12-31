@@ -16,7 +16,9 @@ function players(): HTMLVideoElement[] {
 
 export function showAdCover(): void {
   if (document.getElementById(OVERLAY_ID)) return;
-  saved = players().map((video) => ({ video, muted: video.muted }));
+  // Se a página apagou o aviso, o vídeo já está mudo por nossa causa: vale o som de antes.
+  const before = new Map(saved.map((s) => [s.video, s.muted]));
+  saved = players().map((video) => ({ video, muted: before.get(video) ?? video.muted }));
   for (const { video } of saved) video.muted = true;
 
   const host = saved[0]?.video.parentElement;
