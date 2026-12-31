@@ -2,9 +2,10 @@
 // do site, para conseguir trocar window.Worker e window.fetch a tempo.
 
 import { BRIDGE_SOURCE, PAGE_SOURCE, type BridgeToPage, type FromWorker, type PageToBridge } from '../twitch/messages';
+import { handleAdMessage } from '../twitch/page/ad-messages';
 import { installGqlHeaderCapture } from '../twitch/page/gql-headers';
 import { installWorkerHook } from '../twitch/page/hook-worker';
-import { hideAdCover, showAdCover } from '../twitch/page/overlay';
+import { hideAdCover } from '../twitch/page/overlay';
 import { WORKER_CODE } from '../twitch/generated/worker-code';
 
 export default defineContentScript({
@@ -20,19 +21,8 @@ export default defineContentScript({
     const getHeaders = installGqlHeaderCapture((headers) => hook.broadcast({ type: 'headers', headers }));
 
     const onWorkerMessage = (msg: FromWorker) => {
-      switch (msg.type) {
-        case 'ad-start':
-          toBridge({ type: 'ad-blocked', channel: msg.channel });
-          if (!msg.replaced) showAdCover();
-          break;
-        case 'ad-replaced':
-        case 'ad-end':
-          hideAdCover();
-          break;
-        case 'log':
-          console.debug('[ADSB]', msg.message);
-          break;
-      }
+      if (msg.type === 'ad-start') toBridge({ type: 'ad-blocked', channel: msg.channel });
+      handleAdMessage(msg);
     };
 
     const hook = installWorkerHook(WORKER_CODE, onWorkerMessage, () => [

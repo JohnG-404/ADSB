@@ -26,6 +26,7 @@ export type ToWorker =
 export type FromWorker =
   | { [ADSB_KEY]: true; type: 'ad-start'; channel: string; replaced: boolean }
   | { [ADSB_KEY]: true; type: 'ad-replaced'; channel: string }
+  | { [ADSB_KEY]: true; type: 'ad-uncovered'; channel: string }
   | { [ADSB_KEY]: true; type: 'ad-end'; channel: string }
   | { [ADSB_KEY]: true; type: 'log'; message: string };
 
