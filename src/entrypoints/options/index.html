@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ADSB - configurações</title>
+    <meta name="manifest.open_in_tab" content="true" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>ADSB - configurações</h1>
+
+      <section>
+        <h2>Sites permitidos</h2>
+        <p>Nesses sites o bloqueio fica desligado.</p>
+        <form id="allow-form" class="row">
+          <input id="allow-input" type="text" placeholder="exemplo.com" autocomplete="off" />
+          <button type="submit">Adicionar</button>
+        </form>
+        <ul id="allowlist"></ul>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
