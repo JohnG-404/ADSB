@@ -11,7 +11,7 @@
 // Este arquivo é empacotado sozinho (scripts/build-worker.mjs) e vira uma
 // string; por isso não pode depender de APIs de extensão.
 
-import { analyzeMediaPlaylist, stripAds } from '../detect';
+import { analyzeMediaPlaylist, stripAds, stripDisplayAds } from '../detect';
 import { ADSB_KEY, isAdsbMessage, type FromWorker, type GqlHeaders, type ToWorker } from '../messages';
 import { channelFromMasterUrl, parseMasterPlaylist } from '../playlist';
 import { clearBackupCache, endBackup, findCleanPlaylist, prepareBackups } from './backup';
@@ -89,7 +89,7 @@ async function handleMedia(info: MediaInfo, res: Response): Promise<Response> {
       endBackup(info.channel);
       post({ type: 'ad-end', channel: info.channel });
     }
-    return withText(res, text);
+    return withText(res, stripDisplayAds(text));
   }
 
   const backup = await findCleanPlaylist(realFetch, {
@@ -106,7 +106,7 @@ async function handleMedia(info: MediaInfo, res: Response): Promise<Response> {
     post({ type: 'ad-replaced', channel: info.channel });
   }
 
-  if (backup) return withText(res, backup.playlist);
+  if (backup) return withText(res, stripDisplayAds(backup.playlist));
   return withText(res, stripAds(text));
 }
 

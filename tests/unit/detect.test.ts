@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { analyzeMediaPlaylist, stripAds } from '../../src/twitch/detect';
+import { analyzeMediaPlaylist, stripAds, stripDisplayAds } from '../../src/twitch/detect';
 
 const fixture = (name: string) => readFileSync(resolve(__dirname, '../fixtures/playlists', name), 'utf8');
 
@@ -50,5 +50,18 @@ describe('stripAds', () => {
   it('não mexe numa playlist sem anúncio', () => {
     const text = fixture('live.m3u8');
     expect(stripAds(text)).toBe(text);
+  });
+});
+
+// Anúncio em quadro ao lado da live (twitch-maf-ad): os segmentos continuam sendo a live.
+describe('twitch-maf-ad sem segmento de anúncio', () => {
+  it('não conta como intervalo, para a live não ser coberta', () => {
+    const a = analyzeMediaPlaylist(fixture('maf-ad.m3u8'));
+    expect(a.hasAds).toBe(false);
+    expect(a.adSegments).toBe(0);
+  });
+
+  it('tira só a marcação e mantém todos os segmentos', () => {
+    expect(stripDisplayAds(fixture('maf-ad.m3u8'))).toBe(fixture('live.m3u8'));
   });
 });
