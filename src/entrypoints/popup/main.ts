@@ -66,3 +66,8 @@ void (async () => {
   host = await currentHost();
   await render();
 })();
+
+$<HTMLAnchorElement>('open-options').addEventListener('click', (event) => {
+  event.preventDefault();
+  void browser.runtime.openOptionsPage();
+});

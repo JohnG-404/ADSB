@@ -8,12 +8,11 @@ Estudo técnico de uma extensão de navegador (Manifest V3) que bloqueia anúnci
 
 ## Estado do projeto
 
-Versão 0.2.0, experimental. Compila para Chrome (e navegadores baseados nele, como
+Versão 0.3.0, experimental. Compila para Chrome (e navegadores baseados nele, como
 Brave e Edge) e para Firefox 128 ou mais novo.
 
 - **Na `main`:** troca de playlist na Twitch e bloqueio genérico com EasyList e EasyPrivacy.
-- **Fora da `main`, em pull requests abertos:** proxy opcional ([JohnG-404/ADSB#3](https://github.com/JohnG-404/ADSB/pull/3))
-  e anúncios em vídeo de outros streamings ([JohnG-404/ADSB#4](https://github.com/JohnG-404/ADSB/pull/4)).
+- **Fora da `main`, em pull request aberto:** anúncios em vídeo de outros streamings ([JohnG-404/ADSB#4](https://github.com/JohnG-404/ADSB/pull/4)).
 
 <img src="docs/imagens/popup.png" width="260" alt="Popup da extensão em example.com: bloqueio ligado, opção de bloquear neste site, contador de intervalos da Twitch em zero e lista de sites permitidos vazia">
 
@@ -37,6 +36,13 @@ Não use junto com outros bloqueadores específicos da Twitch (vaft, TTV LOL PRO
 eles mexem no mesmo player e um atrapalha o outro.
 
 Para desenvolver com recarga automática: `npm run dev` ou `npm run dev:firefox`.
+
+## Configurações
+
+Pelo link "Configurações" no popup dá para adicionar e remover sites em que o
+bloqueio fica desligado. A política de privacidade está em
+[docs/privacidade.md](docs/privacidade.md), e o roteiro de publicação (em espera)
+em [docs/publicacao.md](docs/publicacao.md).
 
 ## Como funciona na Twitch
 
@@ -127,6 +133,7 @@ src/
     twitch-page.content.ts     roda na página (mundo MAIN): hook do Worker e do fetch
     twitch-bridge.content.ts   ponte entre a página e a extensão
     popup/                     liga e desliga, contador
+    options/                   sites permitidos
   twitch/
     playlist.ts                leitura de playlists HLS
     detect.ts                  detecção e remoção de anúncios

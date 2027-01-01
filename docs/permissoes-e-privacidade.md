@@ -1,6 +1,6 @@
 # Permissões e privacidade
 
-Conferido nos manifestos gerados por `npm run build` e `npm run build:firefox` (versão 0.2.0).
+Conferido nos manifestos gerados por `npm run build` e `npm run build:firefox` (versão 0.3.0).
 As permissões são as mesmas nos dois navegadores.
 
 ## Permissões
