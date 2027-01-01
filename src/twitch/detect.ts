@@ -15,8 +15,20 @@ export const AD_MARKERS: readonly string[] = [
   'twitch-stitched-ad',
   'X-TV-TWITCH-AD',
   'twitch-ad-quartile',
-  'twitch-maf-ad',
 ];
+
+/**
+ * Anúncios mostrados em volta da live, que não trocam os segmentos. A marcação
+ * sai da playlist, mas não conta como intervalo: cobrir o vídeo esconderia a live.
+ */
+const DISPLAY_AD_MARKERS: readonly string[] = ['twitch-maf-ad'];
+
+export function stripDisplayAds(text: string): string {
+  return text
+    .split('\n')
+    .filter((line) => !(line.startsWith('#EXT-X-DATERANGE') && DISPLAY_AD_MARKERS.some((m) => line.includes(m))))
+    .join('\n');
+}
 
 /** Títulos usados pelos segmentos de conteúdo ao vivo. */
 const LIVE_TITLES = new Set(['live']);
@@ -63,7 +75,8 @@ export function analyzeMediaPlaylist(text: string): AdAnalysis {
  * segmentos e o player espera; por isso a página também silencia e cobre o
  * vídeo nesse caso (plano B).
  */
-export function stripAds(text: string): string {
+export function stripAds(input: string): string {
+  const text = stripDisplayAds(input);
   if (!analyzeMediaPlaylist(text).hasAds) return text;
   const p = parseMediaPlaylist(text);
   const titled = p.segments.some((s) => LIVE_TITLES.has(s.title));
